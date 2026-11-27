@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>付款結果 — TripRadar 車趟雷達</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141008">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--cab:#FFB23E;--ink:#141008;--ink-2:#1E180C;--on-ink:#F4EDE1;--on-ink-mute:#BDB29B;--green:#06C755;--red:#FF6B5B;--font:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--ink);color:var(--on-ink);font-family:var(--font);font-size:16.5px;line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
+  .checker{height:24px;background:repeating-conic-gradient(var(--ink) 0% 25%,var(--cab) 0% 50%) 0 0/24px 24px}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 16px}
+  .card{width:100%;max-width:440px;background:var(--ink-2);border:2px solid rgba(255,178,62,.4);border-radius:16px;padding:32px 24px;text-align:center}
+  .badge{width:64px;height:64px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:var(--ink)}
+  .ok .badge{background:var(--green)}
+  .pending .badge{background:var(--cab)}
+  .fail .badge,.cancel .badge{background:var(--red)}
+  h1{font-weight:900;font-size:26px;line-height:1.3;text-wrap:balance}
+  .msg{margin-top:12px;color:var(--on-ink-mute)}
+  .exp{margin-top:18px;font-size:15px;color:var(--on-ink-mute)}
+  .exp b{display:block;font-size:30px;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .btn{display:block;margin-top:26px;background:var(--green);color:#fff;font-weight:900;font-size:17px;padding:14px;border-radius:12px;text-decoration:none}
+  .btn:focus-visible{outline:3px solid var(--cab);outline-offset:3px}
+  footer{padding:20px 16px 28px;text-align:center;font-size:12.5px;color:var(--on-ink-mute);line-height:1.7}
+</style>
+</head>
+<body>
+<div class="checker" aria-hidden="true"></div>
+<main>
+  <div class="card pending" id="card">
+    <div class="badge" id="badge" aria-hidden="true">…</div>
+    <h1 id="title">付款處理中</h1>
+    <p class="msg" id="msg">請稍候。</p>
+    <p class="exp" id="exp" hidden>到期日<b id="expDate"></b></p>
+    <a class="btn" href="https://line.me/R/ti/p/@493watvi">回到車趟雷達官方帳號</a>
+  </div>
+</main>
+<footer>
+  © 2026 TripRadar 車趟雷達・營運公司：伍拾四企業行（統一編號 93241659）・客服電話 0919-950-909
+</footer>
+<script>
+  (function () {
+    var p = new URLSearchParams(location.search);
+    var s = p.get("s");
+    var exp = p.get("exp") || "";
+    var t = p.get("t");
+    var V = {
+      ok: t === "new"
+        ? ["✓", "購買完成", "回到官方帳號打「我的金鑰」就會收到你的金鑰和 App 下載網址。"]
+        : ["✓", "續約完成", "到期日已自動延長,App 重新開啟即可看到。"],
+      pending: ["…", "付款確認中", "系統正在確認付款,幾分鐘後在官方帳號打「我的金鑰」可查看;若沒有更新,請直接留言給客服,先不要重新付款。"],
+      fail:    ["!", "付款沒有完成", "這次沒有扣款。請回官方帳號重新選方案再試一次,或直接留言給客服。"],
+      cancel:  ["×", "已取消付款", "這次沒有扣款。需要時在官方帳號打「購買」或「續約」即可。"]
+    };
+    var v = V[s] || V.fail;
+    var key = V[s] ? s : "fail";
+    document.getElementById("card").className = "card " + key;
+    document.getElementById("badge").textContent = v[0];
+    document.getElementById("title").textContent = v[1];
+    document.getElementById("msg").textContent = v[2];
+    if (key === "ok" && /^\d{4}\/\d{1,2}\/\d{1,2}$/.test(exp)) {
+      document.getElementById("expDate").textContent = exp;
+      document.getElementById("exp").hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>
