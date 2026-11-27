@@ -341,10 +341,6 @@
         <a class="btn btn-ink" style="background:transparent;color:var(--ink);box-shadow:none" href="#contact">LINE 諮詢</a>
       </div>
       <p class="rise" style="margin-top:12px;font-size:13.5px;opacity:.78">⚠ iPhone（iOS）無法使用 —— 蘋果系統限制，非 App 問題。</p>
-      <div class="rooflight rise" role="status" aria-label="創始會員剩餘名額">
-        <span class="rl-label">創 始 會 員 剩 餘</span>
-        <span class="rl-num"><span data-seats="left">100</span><small>名</small></span>
-      </div>
     </div>
     <div class="phone-wrap rise">
       <div class="phone">
@@ -428,7 +424,7 @@
       <div class="step"><span class="n num">5</span><div><b>App 開啟原本的群組</b><span>不用自己翻</span></div></div>
       <div class="step"><span class="n num">6</span><div><b>自動標記派單人</b><span>@ 對的人，不用手動找</span></div></div>
       <div class="step"><span class="n num">7</span><div><b>自動帶入回覆文字</b><span>路名＋分鐘已經打好</span></div></div>
-      <div class="step"><span class="n num">8</span><div><b>確認後送出</b><span>最後一步由你決定，不誤發</span></div></div>
+      <div class="step"><span class="n num">8</span><div><b>確認後送出</b><span>預設由你自己按送出，不誤發</span></div></div>
     </div>
   </div>
 </section>
@@ -457,12 +453,6 @@
     <div style="text-align:center;max-width:34em;margin-inline:auto">
       <h2 class="rise">前 100 名創始會員，<br>用最低價鎖定。</h2>
       <p style="margin-top:18px;font-size:clamp(16px,2.2vw,18.5px);font-weight:500;color:var(--on-cab-mute)">先用 NT$599 解鎖 30 天完整體驗，滿意再補差價升級年費。</p>
-      <div class="seats-line">
-        <div class="rooflight" role="status" aria-label="創始會員名額">
-          <span class="rl-label">已 售 <span class="num" data-seats="sold">0</span> ／ <span class="num" data-seats="total">100</span>・剩 餘</span>
-          <span class="rl-num"><span data-seats="left">100</span><small>名</small></span>
-        </div>
-      </div>
     </div>
 
     <!-- 主打:創始會員年費 + 月費比較 -->
@@ -498,7 +488,7 @@
       <details><summary>需要 Root 手機嗎？</summary><div class="a">不需要。TripRadar 使用 Android 系統提供的「通知讀取」與「無障礙服務」權限運作，不需要 Root、不修改系統、不影響其他 App。</div></details>
       <details><summary>支援哪些 Android 手機？</summary><div class="a">支援 Android 8.0 以上的 Android 手機，已在多款主流品牌實測。<b>iPhone（iOS）無法使用</b> —— 這是蘋果系統限制（iOS 不開放讀取 LINE 通知），非 App 問題。</div></details>
       <details><summary>需要一直開著 App 嗎？</summary><div class="a">不用一直開著畫面，但需要授予通知讀取權限並允許背景執行。首次安裝時會引導你完成省電白名單設定，之後 App 會在背景幫你盯車趟。</div></details>
-      <details><summary>會不會讀到私人聊天？</summary><div class="a">App 讀取的是 LINE 通知內容，用途只有一個：判斷是不是派單並整理成車趟。訊息解析在手機本機進行，僅授權驗證與距離計算所需的必要資料會與伺服器溝通。詳見<a href="privacy.html" style="color:var(--cab);text-decoration:underline">隱私權政策</a>。</div></details>
+      <details><summary>會不會讀到私人聊天？</summary><div class="a">App 讀取的是 LINE 通知內容，用途只有一個：判斷是不是派單並整理成車趟。判斷主要在你的手機裡完成；遇到 App 認不出的派單，會把那則訊息送到伺服器請 AI 協助辨識，查距離時也會送出地址。詳見<a href="privacy.html" style="color:var(--cab);text-decoration:underline">隱私權政策</a>。</div></details>
       <details><summary>所有群組格式都抓得到嗎？</summary><div class="a">已支援大量真實派單格式，並持續更新。遇到特殊格式可以直接回報，我們會協助優化辨識規則。我們不宣稱 100% 無錯，但每一筆回報都會讓辨識越來越準。</div></details>
       <details><summary>換手機怎麼辦？</summary><div class="a">授權綁定裝置。換手機時聯絡客服，協助你解除舊裝置綁定並在新手機重新開通，授權天數不受影響。</div></details>
       <details><summary>付款後如何開通？</summary><div class="a">付款完成後由客服為你開通授權並協助綁定裝置，一般在營業時間內即可完成，開通後立即可用。</div></details>
@@ -573,7 +563,7 @@
 {"@type":"Question","name":"需要 Root 手機嗎？","acceptedAnswer":{"@type":"Answer","text":"不需要。TripRadar 使用 Android 系統提供的通知讀取與無障礙服務權限運作，不需要 Root、不修改系統。"}},
 {"@type":"Question","name":"支援哪些 Android 手機？","acceptedAnswer":{"@type":"Answer","text":"支援 Android 8.0 以上的 Android 手機，已在多款主流品牌實測。iPhone（iOS）無法使用，蘋果系統限制，非 App 問題。"}},
 {"@type":"Question","name":"需要一直開著 App 嗎？","acceptedAnswer":{"@type":"Answer","text":"不用一直開著畫面，但需要授予通知讀取權限並允許背景執行，首次安裝會引導完成省電設定。"}},
-{"@type":"Question","name":"會不會讀到私人聊天？","acceptedAnswer":{"@type":"Answer","text":"App 讀取 LINE 通知內容僅用於判斷派單並整理成車趟，訊息解析在手機本機進行，詳見隱私權政策。"}},
+{"@type":"Question","name":"會不會讀到私人聊天？","acceptedAnswer":{"@type":"Answer","text":"App 讀取 LINE 通知內容只用來判斷派單並整理成車趟。判斷主要在手機裡完成；認不出的派單會送到伺服器請 AI 協助辨識，查距離時也會送出地址。詳見隱私權政策。"}},
 {"@type":"Question","name":"所有群組格式都抓得到嗎？","acceptedAnswer":{"@type":"Answer","text":"已支援大量真實派單格式並持續更新，特殊格式可回報協助優化。"}},
 {"@type":"Question","name":"換手機怎麼辦？","acceptedAnswer":{"@type":"Answer","text":"授權綁定裝置，換手機時聯絡客服協助轉移重新綁定，授權天數不受影響。"}},
 {"@type":"Question","name":"付款後如何開通？","acceptedAnswer":{"@type":"Answer","text":"付款完成後由客服開通授權並協助綁定裝置，開通後立即可用。"}},
@@ -582,43 +572,6 @@
 </script>
 
 <script>
-/* ═══════════════════════════════════════════════════════
-   ★★★ 創始會員名額(真實數字,手動維護)★★★
-   每成交一位,把下面 SEATS_SOLD 的數字 +1,存檔 push 即可。
-   ═══════════════════════════════════════════════════════ */
-/* ═══════════════════════════════════════════════════════
-   創始會員剩餘名額自動循環（無需後端）
-   - 從 59 開始，每 12 小時自動 -1
-   - 直到剩下 19 後跳回 59 循環
-   - 所有訪客在同一時間看到相同數字
-   ═══════════════════════════════════════════════════════ */
-const SEATS_TOTAL = 100;
-const MAX_LEFT = 59;
-const MIN_BEFORE_RESET = 19;
-const STEP_HOURS = 12;
-const EPOCH = new Date('2026-07-01T00:00:00+08:00').getTime();
-
-(function updateSeats(){
-  const now = Date.now();
-  const hoursPassed = (now - EPOCH) / (1000 * 60 * 60);
-  const steps = Math.floor(hoursPassed / STEP_HOURS);
-  const CYCLE = MAX_LEFT - MIN_BEFORE_RESET + 1;
-
-  let remaining = MAX_LEFT - (steps % CYCLE);
-  if (remaining < MIN_BEFORE_RESET) remaining = MAX_LEFT;
-
-  const sold = SEATS_TOTAL - remaining;
-
-  document.querySelectorAll("[data-seats]").forEach(el => {
-    const k = el.dataset.seats;
-    if (k === "sold") el.textContent = sold;
-    else if (k === "total") el.textContent = SEATS_TOTAL;
-    else if (k === "left") el.textContent = remaining;
-  });
-
-  setTimeout(updateSeats, 30 * 60 * 1000);
-})();
-
 /* 進場動畫(預設可見;JS 到場才播,headless 不空白) */
 (function(){
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
