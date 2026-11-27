@@ -23,31 +23,31 @@
   h1{margin-top:14px;font-weight:900;font-size:28px;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
   .sub{margin-top:4px;color:var(--on-ink-mute);font-size:15px}
   .test{margin-top:14px;padding:9px 12px;border-radius:10px;background:rgba(255,178,62,.14);border:1px dashed var(--cab);color:var(--cab);font-size:14px;font-weight:700}
-  h2{margin:26px 0 10px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--on-ink-mute)}
+  h2{margin:26px 0 10px;font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--on-ink-mute)}
   .plans{display:flex;flex-direction:column;gap:10px}
   .plan{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--ink-2);border:2px solid var(--line);cursor:pointer}
   .plan input{position:absolute;opacity:0;pointer-events:none}
   .plan .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--on-ink-mute)}
   .plan .txt{flex:1;min-width:0}
   .plan .name{font-weight:700;font-size:17px}
-  .plan .note{font-size:13px;color:var(--on-ink-mute);line-height:1.4}
+  .plan .note{font-size:14px;color:var(--on-ink-mute);line-height:1.4}
   .plan .price{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .plan .price small{font-family:var(--font);font-size:12px;font-weight:500;color:var(--on-ink-mute);margin-right:3px}
+  .plan .price small{font-family:var(--font);font-size:14px;font-weight:500;color:var(--on-ink-mute);margin-right:3px}
   .plan:has(input:checked){border-color:var(--cab);background:var(--ink-3)}
   .plan:has(input:checked) .dot{border-color:var(--cab);background:radial-gradient(var(--cab) 0 45%,transparent 50%)}
   .plan:has(input:focus-visible){outline:3px solid var(--cab);outline-offset:2px}
   .inv{padding:14px 16px;border-radius:14px;background:var(--ink-2);border:2px solid var(--line)}
   .saved{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .saved p{font-size:15px;min-width:0}
-  .saved small{display:block;color:var(--on-ink-mute);font-size:13px}
-  .link{background:none;border:0;color:var(--cab);font:inherit;font-weight:700;font-size:14px;padding:8px 4px;cursor:pointer;white-space:nowrap}
+  .saved small{display:block;color:var(--on-ink-mute);font-size:14px}
+  .link{background:none;border:0;color:var(--cab);font:inherit;font-weight:700;font-size:15px;min-width:44px;min-height:44px;padding:10px 8px;cursor:pointer;white-space:nowrap}
   .field+.field{margin-top:12px}
   .field label{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
   .field label small{font-weight:400;color:var(--on-ink-mute)}
   .field input{width:100%;font:inherit;font-size:17px;color:var(--on-ink);background:var(--ink);border:2px solid var(--line);border-radius:10px;padding:11px 12px;letter-spacing:.03em}
   .field input::placeholder{color:#7d745f;letter-spacing:0}
   .field input:focus{outline:none;border-color:var(--cab)}
-  .hint{margin-top:8px;font-size:13px;color:var(--on-ink-mute);line-height:1.5}
+  .hint{margin-top:8px;font-size:14px;color:var(--on-ink-mute);line-height:1.5}
   .err{display:none;margin-top:16px;padding:10px 12px;border-radius:10px;background:rgba(255,122,107,.12);border:1px solid var(--red);color:var(--red);font-size:14.5px;font-weight:500}
   .err.on{display:block}
   .pay{margin-top:18px;display:flex;flex-direction:column;gap:10px}
@@ -58,7 +58,7 @@
   .btn.ghost{background:transparent;color:var(--on-ink);border:2px solid var(--line)}
   .btn:disabled{opacity:.55;cursor:default}
   .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .fine{margin-top:16px;font-size:12.5px;color:var(--on-ink-mute);line-height:1.6}
+  .fine{margin-top:16px;font-size:14px;color:var(--on-ink-mute);line-height:1.6}
   .fine a{color:inherit;text-decoration:underline}
   .state{margin-top:60px;text-align:center}
   .state h1{margin-top:0;font-size:24px}
@@ -143,7 +143,11 @@
     $("payCard").textContent = "信用卡付款 NT$" + money(p.amount);
     $("payLine").textContent = "LINE Pay 付款 NT$" + money(p.amount);
   }
-  function setBusy(b) { busy = b; $("payCard").disabled = b; $("payLine").disabled = b; }
+  function setBusy(b, id) {
+    busy = b; $("payCard").disabled = b; $("payLine").disabled = b;
+    if (b && id) $(id).textContent = "前往付款頁…";      // 按下去之後讓人知道正在處理
+    if (!b && info) refreshButtons();
+  }
 
   function render() {
     $("head").textContent = info.head; $("sub").textContent = info.sub;
@@ -183,7 +187,7 @@
       if (bc && !/^\/[0-9A-Z+\-.]{7}$/.test(bc)) { $("barcode").focus(); return showErr("手機條碼應該是 / 開頭共 8 碼(例:/ABC1234),沒有可以留空。"); }
       body.phone = ph; body.barcode = bc;
     }
-    showErr(""); setBusy(true);
+    showErr(""); setBusy(true, provider === "ecpay" ? "payCard" : "payLine");
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
