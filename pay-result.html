@@ -88,7 +88,17 @@
 (function () {
   var API = "https://wnzvbbqaikzxsajqyggg.supabase.co/functions/v1/linebot/order";
   var $ = function (id) { return document.getElementById(id); };
-  var q = new URLSearchParams(location.hash.replace(/^#/, "") || location.search.replace(/^\?/, ""));
+  /* 網址裡的訂單號+簽章能看到金鑰 → 讀完就從網址拿掉,免得被複製、分享出去;
+     只留在這個分頁(sessionStorage),重新整理還看得到,換分頁或傳出去的連結都看不到。 */
+  var raw = location.hash.replace(/^#/, "") || location.search.replace(/^\?/, "");
+  var SK = "tr_pay_result";
+  try {
+    if (raw) sessionStorage.setItem(SK, raw); else raw = sessionStorage.getItem(SK) || "";
+  } catch (e) {}
+  if (location.hash || location.search) {
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  }
+  var q = new URLSearchParams(raw);
   var s = q.get("s") || "", o = q.get("o") || "", t = q.get("t") || "";
   var tries = 0;
 
@@ -101,7 +111,7 @@
     if (!inv) return null;
     if (inv.status === "issued" && inv.no) return inv.no + "(" + (inv.carrier === "barcode" ? "已存入手機條碼" : "已存入綠界會員載具") + ")";
     if (inv.status === "skipped") return null;
-    if (inv.status === "failed") return "還沒開立成功;3 天內沒收到請在官方帳號留言";
+    if (inv.status === "failed") return "還沒開立成功,系統會自動再試;3 天內沒收到請在官方帳號留言";
     return "處理中,開立後存入載具";
   }
   function show(id) { ["vLoad", "vKey", "vMsg"].forEach(function (v) { $(v).hidden = v !== id; }); }
