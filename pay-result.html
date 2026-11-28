@@ -53,7 +53,7 @@
 <body>
 <div class="checker" aria-hidden="true"></div>
 <main class="wrap" id="wrap">
-  <div id="vLoad"><div class="spin" aria-hidden="true"></div><h1>確認付款中…</h1><p class="msg">請不要關閉這個畫面。</p></div>
+  <div id="vLoad"><div class="spin" aria-hidden="true"></div><h1>確認付款中…</h1><p class="msg">通常 30 秒內完成,請先不要關閉這個畫面。</p></div>
 
   <div id="vKey" hidden>
     <div class="badge" aria-hidden="true">✓</div>
@@ -96,10 +96,12 @@
     var d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd");
     a.textContent = k; b.textContent = v; d.appendChild(a); d.appendChild(b); dl.appendChild(d);
   }
+  function paid(n) { return "NT$" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
   function invoiceText(inv) {
     if (!inv) return null;
     if (inv.status === "issued" && inv.no) return inv.no + "(" + (inv.carrier === "barcode" ? "已存入手機條碼" : "已存入綠界會員載具") + ")";
     if (inv.status === "skipped") return null;
+    if (inv.status === "failed") return "還沒開立成功;3 天內沒收到請在官方帳號留言";
     return "處理中,開立後存入載具";
   }
   function show(id) { ["vLoad", "vKey", "vMsg"].forEach(function (v) { $(v).hidden = v !== id; }); }
@@ -107,9 +109,9 @@
     $("wrap").className = "wrap " + kind; $("mBadge").textContent = badge; $("mTitle").textContent = title; $("mMsg").textContent = text; show("vMsg");
   }
   var M = {
-    pending: ["", "…", "付款確認中", "系統還在確認付款。幾分鐘後回官方帳號打「我的金鑰」查看;如果一直沒有,請直接留言給客服,先不要重新付款。"],
-    fail: ["bad", "!", "付款沒有完成", "這次沒有扣款。請回官方帳號重新選方案再試一次,或直接留言給客服。"],
-    cancel: ["bad", "×", "已取消付款", "這次沒有扣款。需要時在官方帳號打「購買」或「續約」即可。"]
+    pending: ["", "…", "付款確認中", "系統還在確認付款。幾分鐘後回官方帳號打「我的金鑰」查看;如果一直沒有,請在官方帳號留言,先不要重新付款。"],
+    fail: ["bad", "!", "付款沒有完成", "這次沒有扣款。請回官方帳號重新選方案再試一次,或在官方帳號留言。"],
+    cancel: ["bad", "×", "已取消付款", "這次沒有扣款。需要時在官方帳號打「購買」或「續約」,或直接在官方帳號留言。"]
   };
   function plain(k) { var m = M[k] || M.fail; msg(m[0], m[1], m[2], m[3]); }
 
@@ -118,7 +120,7 @@
       if (j.action === "new" && j.key) {
         $("wrap").className = "wrap ok"; $("key").textContent = j.key;
         var dl = $("factsKey"); dl.textContent = "";
-        fact(dl, "使用期限", "到 " + j.exp);
+        fact(dl, "已付款", paid(j.amount)); fact(dl, "到期日", j.exp);
         var iv = invoiceText(j.invoice); if (iv) fact(dl, "電子發票", iv);
         return show("vKey");
       }
@@ -129,11 +131,12 @@
         $("mExpDate").textContent = j.exp; $("mExp").hidden = false;
       }
       var f = $("factsMsg"), iv2 = invoiceText(j.invoice);
-      if (iv2) { f.textContent = ""; fact(f, "電子發票", iv2); f.hidden = false; }
+      f.textContent = ""; fact(f, "已付款", paid(j.amount)); if (iv2) fact(f, "電子發票", iv2); f.hidden = false;
       return;
     }
-    if (j.status === "pending" && tries < 10) { tries++; return setTimeout(load, 3000); }
-    if (j.status === "pending") return plain("pending");
+    var waiting = j.status === "pending" || (j.status === "unpaid" && s !== "fail" && s !== "cancel");
+    if (waiting && tries < 10) { tries++; return setTimeout(load, 3000); }
+    if (waiting) return plain("pending");
     if (j.status === "cancelled") return plain("cancel");
     plain("fail");
   }

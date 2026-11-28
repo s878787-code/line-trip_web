@@ -54,7 +54,7 @@
   .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:900;font-size:18px;text-align:center;text-decoration:none;cursor:pointer}
   .btn.card{background:var(--cab);color:var(--ink)}
   .btn.card:active{background:var(--cab-press)}
-  .btn.lp{background:var(--green);color:#fff}
+  .btn.lp{background:var(--green);color:#04240f}
   .btn.ghost{background:transparent;color:var(--on-ink);border:2px solid var(--line)}
   .btn:disabled{opacity:.55;cursor:default}
   .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -115,7 +115,7 @@
       <button type="button" class="btn card" id="payCard" hidden>信用卡付款</button>
       <button type="button" class="btn lp" id="payLine" hidden>LINE Pay 付款</button>
     </div>
-    <p class="fine">信用卡付款由綠界科技處理,本站不經手卡號。付款即表示同意<a href="terms.html">服務條款</a>與<a href="refund.html">試用／退款政策</a>。營運公司：伍拾四企業行（統一編號 93241659）。</p>
+    <p class="fine">單次付款,不會自動扣款;到期前在官方帳號打「續約」延長。信用卡付款由綠界科技處理,本站不經手卡號。付款即表示同意<a href="terms.html">服務條款</a>與<a href="refund.html">試用／退款政策</a>。營運公司：伍拾四企業行（統一編號 93241659）。</p>
   </form>
 </div>
 <script>
@@ -173,6 +173,7 @@
     } else { editing = true; $("fields").hidden = false; }
     $("payCard").hidden = info.methods.indexOf("ecpay") < 0;
     $("payLine").hidden = info.methods.indexOf("linepay") < 0;
+    if (info.methods.length === 0) showErr("目前暫停線上付款,請在官方帳號留言,客服會協助你。");
     refreshButtons();
     $("loading").hidden = true; $("form").hidden = false;
   }
@@ -191,7 +192,7 @@
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j || !j.ok) { setBusy(false); return showErr((j && j.message) || "建立付款失敗,請再試一次。"); }
+        if (!j || !j.ok) { setBusy(false); return showErr((j && j.message) || "這次沒有扣款。付款頁沒開成,請再按一次。"); }
         if (j.type === "form" && /^https:\/\/payment(-stage)?\.ecpay\.com\.tw\//.test(j.action)) {
           var f = document.createElement("form"); f.method = "POST"; f.action = j.action;
           Object.keys(j.fields).forEach(function (k) {
@@ -200,9 +201,9 @@
           document.body.appendChild(f); f.submit(); return;
         }
         if (j.type === "url" && /^https:\/\/[a-z0-9.-]+\.line\.me\//.test(j.url)) { location.href = j.url; return; }
-        setBusy(false); showErr("建立付款失敗,請再試一次。");
+        setBusy(false); showErr("這次沒有扣款。付款頁沒開成,請再按一次。");
       })
-      .catch(function () { setBusy(false); showErr("連線失敗,請檢查網路後再按一次。"); });
+      .catch(function () { setBusy(false); showErr("這次沒有扣款。連線失敗,請檢查網路後再按一次。"); });
   }
 
   $("edit").addEventListener("click", function () { editing = true; $("saved").hidden = true; $("fields").hidden = false; $("phone").focus(); });
@@ -214,7 +215,8 @@
   fetch(API + "?c=" + encodeURIComponent(token), { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (j) {
-      if (!j || !j.ok || !j.plans || !j.plans.length) return dead(j && j.error === "expired" ? "連結已過期" : "無法付款", (j && j.message) || "請回官方帳號重新打「購買」或「續約」。");
+      if (!j || !j.ok || !j.plans || !j.plans.length) if (j && j.error === "closed") return dead("線上付款還沒開放", "要購買或續約,請在官方帳號留言,客服會協助你。");
+      return dead(j && j.error === "expired" ? "連結已過期" : "無法付款", (j && j.message) || "請回官方帳號重新打「購買」或「續約」。");
       info = j; render();
     })
     .catch(function () { dead("連線失敗", "請檢查網路後重新整理這一頁。"); });
