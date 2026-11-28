@@ -578,7 +578,7 @@
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const io = new IntersectionObserver(es=>es.forEach(e=>{
     if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
-  }),{threshold:.15});
+  }),{threshold:0});   /* 一露邊就播:等到 15% 才播會先看到、閃掉、再浮上來 */
   document.querySelectorAll(".rise").forEach(el=>io.observe(el));
 })();
 
