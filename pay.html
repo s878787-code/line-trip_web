@@ -106,7 +106,7 @@
           <label for="barcode">手機條碼 <small>(選填)</small></label>
           <input id="barcode" name="barcode" type="text" autocapitalize="characters" autocomplete="off" placeholder="/ABC1234" maxlength="8">
         </div>
-        <p class="hint">沒填手機條碼,發票會存在綠界會員載具。填一次就會記住,下次不用再填。公司要打統編請在官方帳號留言。</p>
+        <p class="hint" id="invHint">沒填手機條碼,發票會存在綠界會員載具。填一次就會記住,下次不用再填。公司要打統編請在官方帳號留言。</p>
       </div>
     </div>
 
@@ -174,6 +174,7 @@
       $("savedSub").textContent = info.invoice.barcode ? "存入手機條碼 " + info.invoice.barcode : "存入綠界會員載具";
     } else { editing = true; $("fields").hidden = false; }
     $("payCard").hidden = info.methods.indexOf("ecpay") < 0;
+    if (web) $("invHint").textContent = "沒填手機條碼,發票會存在綠界會員載具。公司要打統編請在官方帳號留言。";
     if (info.closed) { $("closedNote").textContent = info.closedMsg; $("closedNote").hidden = false; }
     if (info.methods.length === 0) showErr("目前暫停線上付款,請在官方帳號留言,客服會協助你。");
     refreshButtons();
