@@ -86,6 +86,7 @@
     <h1 id="head"></h1>
     <p class="sub" id="sub"></p>
     <p class="test" id="test" hidden>測試模式:不會實際扣款</p>
+    <p class="test" id="closedNote" hidden></p>
 
     <h2>選擇方案</h2>
     <div class="plans" id="plans" role="radiogroup" aria-label="方案"></div>
@@ -115,7 +116,7 @@
       <button type="button" class="btn card" id="payCard" hidden>信用卡付款</button>
       <button type="button" class="btn lp" id="payLine" hidden>LINE Pay 付款</button>
     </div>
-    <p class="fine">單次付款,不會自動扣款;到期前在官方帳號打「續約」延長。信用卡付款由綠界科技處理,本站不經手卡號。付款即表示同意<a href="terms.html">服務條款</a>與<a href="refund.html">試用／退款政策</a>。營運公司：伍拾四企業行（統一編號 93241659）。</p>
+    <p class="fine">單次付款,不會自動扣款;要延長請在<a href="https://line.me/R/ti/p/@493watvi">官方帳號</a>打「續約」。年繳限信用卡付款。信用卡付款由綠界科技處理,本站不經手卡號。付款即表示同意<a href="terms.html">服務條款</a>與<a href="refund.html">試用／退款政策</a>。營運公司：伍拾四企業行（統一編號 93241659）。</p>
   </form>
 </div>
 <script>
@@ -123,7 +124,7 @@
   var API = "https://wnzvbbqaikzxsajqyggg.supabase.co/functions/v1/linebot/checkout";
   var $ = function (id) { return document.getElementById(id); };
   var q = new URLSearchParams(location.hash.replace(/^#/, "") || location.search.replace(/^\?/, ""));
-  var token = q.get("c") || "", want = q.get("k") || "";
+  var token = q.get("c") || "", want = q.get("k") || "", web = q.get("w") === "1";   // w=1 = 官網直購(不用先加 LINE)
   var info = null, editing = false, busy = false;
 
   function dead(title, msg) {
@@ -142,6 +143,7 @@
     var p = selected(); if (!p) return;
     $("payCard").textContent = "信用卡付款 NT$" + money(p.amount);
     $("payLine").textContent = "LINE Pay 付款 NT$" + money(p.amount);
+    $("payLine").hidden = info.methods.indexOf("linepay") < 0 || p.linepay === false;
   }
   function setBusy(b, id) {
     busy = b; $("payCard").disabled = b; $("payLine").disabled = b;
@@ -172,7 +174,7 @@
       $("savedSub").textContent = info.invoice.barcode ? "存入手機條碼 " + info.invoice.barcode : "存入綠界會員載具";
     } else { editing = true; $("fields").hidden = false; }
     $("payCard").hidden = info.methods.indexOf("ecpay") < 0;
-    $("payLine").hidden = info.methods.indexOf("linepay") < 0;
+    if (info.closed) { $("closedNote").textContent = info.closedMsg; $("closedNote").hidden = false; }
     if (info.methods.length === 0) showErr("目前暫停線上付款,請在官方帳號留言,客服會協助你。");
     refreshButtons();
     $("loading").hidden = true; $("form").hidden = false;
@@ -181,7 +183,8 @@
   function pay(provider) {
     if (busy) return;
     var p = selected(); if (!p) return showErr("請選一個方案。");
-    var body = { c: token, kind: p.kind, provider: provider };
+    if (info.closed) return showErr(info.closedMsg);
+    var body = web ? { w: 1, kind: p.kind, provider: provider } : { c: token, kind: p.kind, provider: provider };
     if (editing) {
       var ph = $("phone").value.replace(/[\s-]/g, ""), bc = $("barcode").value.replace(/\s/g, "").toUpperCase();
       if (!/^09\d{8}$/.test(ph)) { $("phone").focus(); return showErr("請輸入 09 開頭的 10 碼手機號碼。"); }
@@ -211,12 +214,14 @@
   $("payLine").addEventListener("click", function () { pay("linepay"); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) setBusy(false); });   // 從綠界按上一頁回來要能再按
 
-  if (!token) return dead("連結無效", "請回官方帳號打「購買」或「續約」,從卡片上的按鈕進來。");
-  fetch(API + "?c=" + encodeURIComponent(token), { cache: "no-store" })
+  if (!token && !web) return dead("連結無效", "請回官方帳號打「購買」或「續約」,從卡片上的按鈕進來。");
+  fetch(API + (web ? "?w=1" : "?c=" + encodeURIComponent(token)), { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (j) {
-      if (!j || !j.ok || !j.plans || !j.plans.length) if (j && j.error === "closed") return dead("線上付款還沒開放", "要購買或續約,請在官方帳號留言,客服會協助你。");
-      return dead(j && j.error === "expired" ? "連結已過期" : "無法付款", (j && j.message) || "請回官方帳號重新打「購買」或「續約」。");
+      if (!j || !j.ok || !j.plans || !j.plans.length) {
+        if (j && j.error === "closed") return dead("線上付款還沒開放", "要購買或續約,請在官方帳號留言,客服會協助你。");
+        return dead(j && j.error === "expired" ? "連結已過期" : "無法付款", (j && j.message) || "請回官方帳號重新打「購買」或「續約」。");
+      }
       info = j; render();
     })
     .catch(function () { dead("連線失敗", "請檢查網路後重新整理這一頁。"); });

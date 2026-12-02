@@ -69,8 +69,9 @@
       <li>打開 App,貼上金鑰就能使用</li>
     </ol>
     <a class="btn dl" href="download.html">下載 App</a>
+    <p class="msg" id="webKeyNote" hidden>請先截圖或抄下這組金鑰:這一頁 24 小時後就不再顯示。把金鑰傳給官方帳號就能綁定你的 LINE,之後打「我的金鑰」隨時可查、也能在那裡續約。</p>
     <dl class="facts" id="factsKey"></dl>
-    <a class="back" href="https://line.me/R/ti/p/@493watvi">回到官方帳號(打「我的金鑰」隨時可再查)</a>
+    <a class="back" href="https://line.me/R/ti/p/@493watvi" id="backLine">回到官方帳號(打「我的金鑰」隨時可再查)</a>
   </div>
 
   <div id="vMsg" hidden>
@@ -120,6 +121,7 @@
   }
   var M = {
     pending: ["", "…", "付款確認中", "系統還在確認付款。幾分鐘後回官方帳號打「我的金鑰」查看;如果一直沒有,請在官方帳號留言,先不要重新付款。"],
+    pendingWeb: ["", "…", "付款確認中", "系統還在確認付款。過幾分鐘重新整理這一頁再看;如果一直沒有,請在官方帳號留言並附上付款時填的手機號碼,先不要重新付款。"],
     fail: ["bad", "!", "付款沒有完成", "這次沒有扣款。請回官方帳號重新選方案再試一次,或在官方帳號留言。"],
     cancel: ["bad", "×", "已取消付款", "這次沒有扣款。需要時在官方帳號打「購買」或「續約」,或直接在官方帳號留言。"]
   };
@@ -132,10 +134,13 @@
         var dl = $("factsKey"); dl.textContent = "";
         fact(dl, "已付款", paid(j.amount)); fact(dl, "到期日", j.exp);
         var iv = invoiceText(j.invoice); if (iv) fact(dl, "電子發票", iv);
+        if (j.web) { $("webKeyNote").hidden = false; $("backLine").textContent = "加官方帳號好友(綁定金鑰、續約、問問題)"; }
         return show("vKey");
       }
       if (j.action === "new") {
-        msg("ok", "✓", "購買完成", "為了安全,這一頁不再顯示金鑰。回官方帳號打「我的金鑰」就能看到。");
+        msg("ok", "✓", "購買完成", j.web
+          ? "為了安全,這一頁不再顯示金鑰。請在官方帳號留言,附上付款時填的手機號碼,客服會協助你找回金鑰。"
+          : "為了安全,這一頁不再顯示金鑰。回官方帳號打「我的金鑰」就能看到。");
       } else {
         msg("ok", "✓", "續約完成", "到期日已自動延長,重新打開 App 就會更新。");
         $("mExpDate").textContent = j.exp; $("mExp").hidden = false;
@@ -146,7 +151,7 @@
     }
     var waiting = j.status === "pending" || (j.status === "unpaid" && s !== "fail" && s !== "cancel");
     if (waiting && tries < 10) { tries++; return setTimeout(load, 3000); }
-    if (waiting) return plain("pending");
+    if (waiting) return plain(j.web ? "pendingWeb" : "pending");
     if (j.status === "cancelled") return plain("cancel");
     plain("fail");
   }
