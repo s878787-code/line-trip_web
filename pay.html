@@ -52,9 +52,16 @@
   .err.on{display:block}
   .pay{margin-top:18px;display:flex;flex-direction:column;gap:10px}
   .btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-weight:900;font-size:18px;text-align:center;text-decoration:none;cursor:pointer}
-  .btn.card{background:var(--cab);color:var(--ink)}
+  .pay .btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:15px 16px 14px;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;transition:transform .08s}
+  .pay .btn:active{transform:scale(.98)}
+  .pay .btn .main{font-size:21px;font-weight:700;letter-spacing:.02em;line-height:1.25}
+  .pay .btn .main b{font-family:var(--cond);font-weight:700;font-size:25px;letter-spacing:.01em;margin-left:6px}
+  .pay .btn .main::after{content:"→";margin-left:8px;font-weight:700}
+  .pay .btn.busy .main::after{content:none}
+  .pay .btn .why{font-size:14px;font-weight:600;color:inherit;opacity:.78;line-height:1.3}
+  .btn.card{background:var(--cab);color:var(--ink);box-shadow:0 6px 20px -6px rgba(255,178,62,.55)}
   .btn.card:active{background:var(--cab-press)}
-  .btn.lp{background:var(--green);color:#04240f}
+  .btn.lp{background:var(--green);color:#04240f;box-shadow:0 6px 20px -6px rgba(6,199,85,.5)}
   .btn.ghost{background:transparent;color:var(--on-ink);border:2px solid var(--line)}
   .btn:disabled{opacity:.55;cursor:default}
   .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
@@ -113,8 +120,8 @@
     <p class="err" id="err" role="alert"></p>
 
     <div class="pay">
-      <button type="button" class="btn card" id="payCard" hidden>信用卡付款</button>
-      <button type="button" class="btn lp" id="payLine" hidden>LINE Pay 付款</button>
+      <button type="button" class="btn card" id="payCard" hidden><span class="main">信用卡付款</span><span class="why">Visa・Master・JCB</span></button>
+      <button type="button" class="btn lp" id="payLine" hidden><span class="main">LINE Pay 付款</span><span class="why">免輸入卡號,手機一按就完成</span></button>
     </div>
     <p class="fine">單次付款,不會自動扣款;要延長請在<a href="https://line.me/R/ti/p/@493watvi">官方帳號</a>打「續約」。年繳限信用卡付款。信用卡付款由綠界科技處理,本站不經手卡號。付款即表示同意<a href="terms.html">服務條款</a>與<a href="refund.html">試用／退款政策</a>。營運公司：伍拾四企業行（統一編號 93241659）。</p>
   </form>
@@ -141,13 +148,20 @@
   }
   function refreshButtons() {
     var p = selected(); if (!p) return;
-    $("payCard").textContent = "信用卡付款 NT$" + money(p.amount);
-    $("payLine").textContent = "LINE Pay 付款 NT$" + money(p.amount);
+    btnText("payCard", "信用卡付款", p.amount, "Visa・Master・JCB・" + done());
+    btnText("payLine", "LINE Pay 付款", p.amount, "免輸入卡號・" + done());
     $("payLine").hidden = info.methods.indexOf("linepay") < 0 || p.linepay === false;
+  }
+  // 按鈕兩行:「信用卡付款 NT$899 →」+ 一句好處(付完的結果照實寫:新購 = 拿到金鑰、續約 = 自動延長)
+  function done() { return info && info.action === "renew" ? "付完自動延長" : "付完立刻拿到金鑰"; }
+  function btnText(id, label, amount, sub) {
+    var b = $(id), m = b.querySelector(".main"), s = b.querySelector(".why");
+    m.textContent = label; var n = document.createElement("b"); n.textContent = "NT$" + money(amount); m.appendChild(n);
+    s.textContent = sub; s.hidden = false; b.classList.remove("busy");
   }
   function setBusy(b, id) {
     busy = b; $("payCard").disabled = b; $("payLine").disabled = b;
-    if (b && id) $(id).textContent = "前往付款頁…";      // 按下去之後讓人知道正在處理
+    if (b && id) { $(id).querySelector(".main").textContent = "前往付款頁…"; $(id).querySelector(".why").hidden = true; $(id).classList.add("busy"); }   // 按下去之後讓人知道正在處理
     if (!b && info) refreshButtons();
   }
 
