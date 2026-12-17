@@ -99,6 +99,11 @@
   if (location.hash || location.search) {
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
   }
+  var LK = "tr_transfer_order";
+  try {
+    if (/(^|&)s=review(&|$)/.test(raw)) localStorage.setItem(LK, raw);
+    else if (!raw) raw = localStorage.getItem(LK) || "";
+  } catch (e) {}
   var q = new URLSearchParams(raw);
   var s = q.get("s") || "", o = q.get("o") || "", t = q.get("t") || "";
   var tries = 0;
@@ -121,6 +126,7 @@
   }
   var M = {
     pending: ["", "…", "付款確認中", "系統還在確認付款。幾分鐘後回官方帳號打「我的金鑰」查看;如果一直沒有,請在官方帳號留言,先不要重新付款。"],
+    review: ["", "…", "轉帳審核中", "收到你的轉帳資料,人工審核中。審核通過後回到這一頁就能看到結果。"],
     pendingWeb: ["", "…", "付款確認中", "系統還在確認付款。過幾分鐘重新整理這一頁再看;如果一直沒有,請在官方帳號留言並附上付款時填的手機號碼,先不要重新付款。"],
     fail: ["bad", "!", "付款沒有完成", "這次沒有扣款。請回官方帳號重新選方案再試一次,或在官方帳號留言。"],
     cancel: ["bad", "×", "已取消付款", "這次沒有扣款。需要時在官方帳號打「購買」或「續約」,或直接在官方帳號留言。"]
@@ -128,6 +134,7 @@
   function plain(k) { var m = M[k] || M.fail; msg(m[0], m[1], m[2], m[3]); }
 
   function render(j) {
+    if (j.status === "done" && j.transfer) { try { if (!j.key) localStorage.removeItem(LK); } catch (e) {} }
     if (j.status === "done") {
       if (j.action === "new" && j.key) {
         $("wrap").className = "wrap ok"; $("key").textContent = j.key;
@@ -147,6 +154,19 @@
       }
       var f = $("factsMsg"), iv2 = invoiceText(j.invoice);
       f.textContent = ""; fact(f, "已付款", paid(j.amount)); if (iv2) fact(f, "電子發票", iv2); f.hidden = false;
+      return;
+    }
+    if (j.status === "review") {
+      msg("", "…", "收到你的轉帳資料,審核中", j.action === "renew"
+        ? "人工審核通過後,到期日會自動延長,重新打開 App 就會更新。"
+        : j.web ? "人工審核通過後,回到這一頁就會顯示你的金鑰(在這台手機的瀏覽器打開這個網址即可,審核通過後 24 小時內有效)。"
+                : "人工審核通過後,回官方帳號打「我的金鑰」就能看到你的金鑰。");
+      var fr = $("factsMsg"); fr.textContent = ""; fact(fr, "轉帳金額", paid(j.amount)); fr.hidden = false;
+      return;
+    }
+    if (j.status === "rejected") {
+      try { localStorage.removeItem(LK); } catch (e) {}
+      msg("bad", "!", "轉帳沒有通過審核", (j.note ? "原因:" + j.note + "。" : "") + "這次沒有開通。確認後可以重新付款一次;有問題請在官方帳號留言。");
       return;
     }
     var waiting = j.status === "pending" || (j.status === "unpaid" && s !== "fail" && s !== "cancel");

@@ -63,6 +63,16 @@
   .btn.card:active{background:var(--cab-press)}
   .btn.lp{background:var(--green);color:#04240f;box-shadow:0 6px 20px -6px rgba(6,199,85,.5)}
   .btn.ghost{background:transparent;color:var(--on-ink);border:2px solid var(--line)}
+  .pay .btn.bank{background:transparent;color:var(--on-ink);border:2px solid var(--line);box-shadow:none;min-height:0;padding:12px 16px}
+  .pay .btn.bank .main{font-size:18px}
+  .pay .btn.bank .main b{font-size:21px}
+  .bank-box{margin-top:12px;padding:16px;border:2px solid var(--cab);border-radius:14px;background:var(--ink-2)}
+  .bank-box h3{margin:0 0 6px;font-size:17px}
+  .bank-amt{font-family:var(--cond);font-weight:700;font-size:30px;line-height:1.1;color:var(--cab)}
+  .bank-info{margin:10px 0 4px;padding:12px;border-radius:10px;background:var(--ink-3);white-space:pre-wrap;font-size:16px;line-height:1.6;user-select:all;-webkit-user-select:all}
+  .bank-box ol{margin:12px 0 4px;padding-left:20px;font-size:15px;color:var(--on-ink-mute)}
+  .bank-box input[type=file]{width:100%;font-size:15px;color:var(--on-ink)}
+  .bank-box .btn{margin-top:14px}
   .btn:disabled{opacity:.55;cursor:default}
   .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
   .fine{margin-top:16px;font-size:14px;color:var(--on-ink-mute);line-height:1.6}
@@ -122,8 +132,31 @@
     <div class="pay">
       <button type="button" class="btn card" id="payCard" hidden><span class="main">信用卡付款</span><span class="why">Visa・Master・JCB</span></button>
       <button type="button" class="btn lp" id="payLine" hidden><span class="main">LINE Pay 付款</span><span class="why">免輸入卡號,手機一按就完成</span></button>
+      <button type="button" class="btn bank" id="payBank" hidden><span class="main">銀行轉帳</span><span class="why">轉帳後上傳截圖,人工審核後開通</span></button>
     </div>
-    <p class="fine">單次付款,不會自動扣款;要延長請在<a href="https://line.me/R/ti/p/@493watvi">官方帳號</a>打「續約」。年繳限信用卡付款。信用卡付款由綠界科技處理,本站不經手卡號。付款即表示同意<a href="terms.html">服務條款</a>與<a href="refund.html">試用／退款政策</a>。營運公司：伍拾四企業行（統一編號 93241659）。</p>
+    <div class="bank-box" id="bankBox" hidden>
+      <h3>銀行轉帳</h3>
+      <p class="hint">請轉帳這個金額:</p>
+      <p class="bank-amt" id="bankAmt"></p>
+      <p class="hint">轉到這個帳戶:</p>
+      <p class="bank-info" id="bankInfo"></p>
+      <ol>
+        <li>用網銀或 ATM 轉帳上面的金額</li>
+        <li>填你轉出帳號的末五碼、上傳轉帳成功的截圖</li>
+        <li>按「送出轉帳資料」,人工審核通過後開通(<span id="bankDone"></span>)</li>
+      </ol>
+      <div class="field">
+        <label for="last5">轉出帳號末五碼 <small>(必填)</small></label>
+        <input id="last5" type="tel" inputmode="numeric" maxlength="5" placeholder="12345" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="proof">轉帳成功截圖 <small>(必填,5MB 以內)</small></label>
+        <input id="proof" type="file" accept="image/*">
+      </div>
+      <button type="button" class="btn card" id="bankSend"><span class="main">送出轉帳資料</span></button>
+      <p class="hint">還沒審核通過前不會開通。轉錯金額或截圖看不清楚會被退回,退回原因會顯示在下一頁。</p>
+    </div>
+    <p class="fine">單次付款,不會自動扣款;要延長請在<a href="https://line.me/R/ti/p/@493watvi">官方帳號</a>打「續約」。年繳不能用 LINE Pay。信用卡付款由綠界科技處理,本站不經手卡號。付款即表示同意<a href="terms.html">服務條款</a>與<a href="refund.html">試用／退款政策</a>。營運公司：伍拾四企業行（統一編號 93241659）。</p>
   </form>
 </div>
 <script>
@@ -150,6 +183,8 @@
     var p = selected(); if (!p) return;
     btnText("payCard", "信用卡付款", p.amount, "Visa・Master・JCB・" + done());
     btnText("payLine", "LINE Pay 付款", p.amount, "免輸入卡號・" + done());
+    btnText("payBank", "銀行轉帳", p.amount, "轉帳後上傳截圖,人工審核後" + (info.action === "renew" ? "延長" : "開通"));
+    $("bankAmt").textContent = "NT$" + money(p.amount);
     $("payLine").hidden = info.methods.indexOf("linepay") < 0 || p.linepay === false;
   }
   // 按鈕兩行:「信用卡付款 NT$899 →」+ 一句好處(付完的結果照實寫:新購 = 拿到金鑰、續約 = 自動延長)
@@ -160,7 +195,7 @@
     s.textContent = sub; s.hidden = false; b.classList.remove("busy");
   }
   function setBusy(b, id) {
-    busy = b; $("payCard").disabled = b; $("payLine").disabled = b;
+    busy = b; $("payCard").disabled = b; $("payLine").disabled = b; $("payBank").disabled = b; $("bankSend").disabled = b;
     if (b && id) { $(id).querySelector(".main").textContent = "前往付款頁…"; $(id).querySelector(".why").hidden = true; $(id).classList.add("busy"); }   // 按下去之後讓人知道正在處理
     if (!b && info) refreshButtons();
   }
@@ -188,6 +223,9 @@
       $("savedSub").textContent = info.invoice.barcode ? "存入手機條碼 " + info.invoice.barcode : "存入綠界會員載具";
     } else { editing = true; $("fields").hidden = false; }
     $("payCard").hidden = info.methods.indexOf("ecpay") < 0;
+    $("payBank").hidden = info.methods.indexOf("transfer") < 0 || !info.transfer;
+    if (info.transfer) $("bankInfo").textContent = info.transfer.info;
+    $("bankDone").textContent = info.action === "renew" ? "到期日自動延長" : "顯示你的金鑰";
     if (web) $("invHint").textContent = "沒填手機條碼,發票會存在綠界會員載具。公司要打統編請在官方帳號留言。";
     if (info.closed) { $("closedNote").textContent = info.closedMsg; $("closedNote").hidden = false; }
     if (info.methods.length === 0) showErr("目前暫停線上付款,請在官方帳號留言,客服會協助你。");
@@ -195,6 +233,61 @@
     $("loading").hidden = true; $("form").hidden = false;
   }
 
+  // 轉帳:先展開面板(不建單);按「送出轉帳資料」才建單 → 上傳截圖 → 送出 → 到結果頁等審核
+  function openBank() {
+    if (info.closed) return showErr(info.closedMsg);
+    showErr(""); $("bankBox").hidden = false; $("bankBox").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function extOf(f) {
+    var t = (f.type || "").toLowerCase();
+    if (t === "image/jpeg") return "jpg"; if (t === "image/png") return "png"; if (t === "image/webp") return "webp";
+    if (t === "image/heic" || t === "image/heif") return "heic";
+    var m = /\.(jpe?g|png|webp|heic|heif)$/i.exec(f.name || ""); return m ? m[1].toLowerCase().replace("jpeg", "jpg") : "";
+  }
+  function sendBank() {
+    if (busy) return;
+    var p = selected(); if (!p) return showErr("請選一個方案。");
+    var body = web ? { w: 1, kind: p.kind, provider: "transfer" } : { c: token, kind: p.kind, provider: "transfer" };
+    if (!invoiceInto(body)) return;
+    var l5 = $("last5").value.replace(/\D/g, "");
+    if (l5.length !== 5) { $("last5").focus(); return showErr("請填你轉出帳號的末五碼(5 個數字)。"); }
+    var f = $("proof").files && $("proof").files[0];
+    if (!f) return showErr("請上傳轉帳成功的截圖。");
+    if (f.size > 5 * 1024 * 1024) return showErr("截圖超過 5MB,請截小一點的圖再上傳。");
+    var ext = extOf(f); if (!ext) return showErr("截圖要是 JPG、PNG、WEBP 或 HEIC 圖片。");
+    body.ext = ext;
+    showErr(""); setBusy(true); $("bankSend").querySelector(".main").textContent = "上傳中…";
+    var order = null;
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok || j.type !== "transfer") throw new Error((j && j.message) || "轉帳資料沒送出,請再按一次。");
+        order = j;
+        return fetch(j.upload_url, { method: "PUT", headers: { "Content-Type": f.type || "image/jpeg" }, body: f });
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error("截圖上傳失敗,請檢查網路後再按一次。");
+        return fetch(API.replace(/\/checkout$/, "/transfer/submit"), { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ o: order.o, t: order.t, last5: l5 }), cache: "no-store" });
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.message) || "轉帳資料沒送出,請再按一次。");
+        location.href = "pay-result.html#s=review&o=" + encodeURIComponent(order.o) + "&t=" + encodeURIComponent(order.t);
+      })
+      .catch(function (e) {
+        setBusy(false); $("bankSend").querySelector(".main").textContent = "送出轉帳資料";
+        showErr((e && e.message) || "連線失敗,請檢查網路後再按一次。");
+      });
+  }
+  // 發票欄位驗證並放進 body;不合格回 false(已顯示錯誤)
+  function invoiceInto(body) {
+    if (!editing) return true;
+    var ph = $("phone").value.replace(/[\s-]/g, ""), bc = $("barcode").value.replace(/\s/g, "").toUpperCase();
+    if (!/^09\d{8}$/.test(ph)) { $("phone").focus(); showErr("請輸入 09 開頭的 10 碼手機號碼。"); return false; }
+    if (bc && !/^\/[0-9A-Z+\-.]{7}$/.test(bc)) { $("barcode").focus(); showErr("手機條碼應該是 / 開頭共 8 碼(例:/ABC1234),沒有可以留空。"); return false; }
+    body.phone = ph; body.barcode = bc; return true;
+  }
   function pay(provider) {
     if (busy) return;
     var p = selected(); if (!p) return showErr("請選一個方案。");
@@ -227,6 +320,8 @@
   $("edit").addEventListener("click", function () { editing = true; $("saved").hidden = true; $("fields").hidden = false; $("phone").focus(); });
   $("payCard").addEventListener("click", function () { pay("ecpay"); });
   $("payLine").addEventListener("click", function () { pay("linepay"); });
+  $("payBank").addEventListener("click", openBank);
+  $("bankSend").addEventListener("click", sendBank);
   window.addEventListener("pageshow", function (e) { if (e.persisted) setBusy(false); });   // 從綠界按上一頁回來要能再按
 
   if (!token && !web) return dead("連結無效", "請回官方帳號打「購買」或「續約」,從卡片上的按鈕進來。");
